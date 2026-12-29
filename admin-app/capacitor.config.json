@@ -1,0 +1,13 @@
+{
+  "appId": "com.abuahmad.debtadmin",
+  "appName": "إدارة الديون",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "http",
+    "allowNavigation": ["127.0.0.1", "localhost"]
+  },
+  "android": { "allowMixedContent": true },
+  "plugins": {
+    "CapacitorNodeJS": { "nodeDir": "nodejs" }
+  }
+}

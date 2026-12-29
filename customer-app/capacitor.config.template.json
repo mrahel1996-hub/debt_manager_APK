@@ -1,0 +1,11 @@
+{
+  "appId": "com.abuahmad.customer",
+  "appName": "مطعم أبو احمد",
+  "webDir": "www",
+  "server": {
+    "url": "__RELAY_URL__/join",
+    "androidScheme": "https",
+    "errorPath": "error.html"
+  },
+  "android": { "allowMixedContent": false }
+}

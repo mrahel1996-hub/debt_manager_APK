@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: debt-relay
+    runtime: node
+    rootDir: relay
+    buildCommand: npm install --omit=dev
+    startCommand: node server.js
+    healthCheckPath: /health
+    envVars:
+      - key: RELAY_KEY
+        generateValue: true

@@ -1,0 +1,13 @@
+{
+  "name": "debt-customer-app",
+  "version": "1.0.0",
+  "private": true,
+  "description": "تطبيق الزبون — يفتح صفحة الزبون عبر الوسيط",
+  "dependencies": {
+    "@capacitor/android": "8.7.1",
+    "@capacitor/core": "8.7.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "8.7.1"
+  }
+}
