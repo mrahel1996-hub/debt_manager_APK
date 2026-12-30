@@ -4,7 +4,7 @@ const KEY = 'k'.repeat(8) + 'abcdefghijklmnopqrstuvwxyz0123456789';
 const root = require('path').resolve(__dirname, '..');
 fs.rmSync('/tmp/t1', { recursive: true, force: true });
 const relay = spawn('node', ['server.js'], { cwd: root + '/relay', env: { ...process.env, RELAY_KEY: KEY, PORT: '4000' } });
-const phone = spawn('node', ['index.js'], { cwd: root + '/admin-app/www/nodejs', env: { ...process.env, RELAY_URL: 'http://127.0.0.1:4000', RELAY_KEY: KEY, DATA_DIR: '/tmp/t1' } });
+const phone = spawn(process.env.NODE_BIN || 'node', ['index.js'], { cwd: process.env.PHONE_DIR || (root + '/admin-app/www/nodejs'), env: { ...process.env, RELAY_URL: 'http://127.0.0.1:4000', RELAY_KEY: KEY, DATA_DIR: '/tmp/t1' } });
 let logs = '';
 for (const p of [relay, phone]) { p.stdout.on('data', d => logs += d); p.stderr.on('data', d => logs += d); }
 const sleep = ms => new Promise(r => setTimeout(r, ms));

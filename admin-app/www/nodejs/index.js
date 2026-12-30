@@ -1,6 +1,19 @@
 // نقطة بدء Node على الهاتف: يضبط البيئة ثم يشغّل الخادم المحلي ثم يوصل الوسيط.
 const fs = require('fs');
 const path = require('path');
+const http = require('http');
+
+// ── تشخيص: سجلّ حيّ على 127.0.0.1:3001/log تقرؤه شاشة التحميل عند تعذّر التشغيل ──
+const LOG = [];
+function rec(kind, args) { try { LOG.push(new Date().toISOString().slice(11, 19) + ' ' + kind + ' ' + args.map(a => (a && a.stack) || (typeof a === 'string' ? a : JSON.stringify(a))).join(' ')); if (LOG.length > 300) LOG.shift(); } catch (e) {} }
+for (const k of ['log', 'warn', 'error']) { const o = console[k].bind(console); console[k] = (...a) => { rec(k, a); try { o(...a); } catch (e) {} }; }
+try {
+  http.createServer((req, res) => {
+    res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8', 'Access-Control-Allow-Origin': '*', 'Cache-Control': 'no-store' });
+    res.end(LOG.join('\n') || '(لا سجلّ بعد)');
+  }).on('error', () => {}).listen(3001, '127.0.0.1');
+} catch (e) {}
+console.log('[boot] Node ' + process.version + ' — بدء التشغيل');
 
 let dataDir = process.env.DATA_DIR;
 try { const { getDataPath } = require('bridge'); if (!dataDir) dataDir = path.join(getDataPath(), 'debt-data'); } catch (e) { /* خارج التطبيق (اختبار محلي) */ }
@@ -20,6 +33,6 @@ if (RELAY_URL) process.env.PUBLIC_URL = RELAY_URL.replace(/\/+$/, '');   // رم
 process.on('uncaughtException', e => console.error('[uncaught]', e && e.stack || e));
 process.on('unhandledRejection', e => console.error('[unhandled]', e));
 
-require('./server.js');
+try { require('./server.js'); } catch (e) { console.error('[server.js فشل التحميل]', e); }
 // نمهل الخادم ثانية ليبدأ الاستماع ثم نوصل الوسيط
 setTimeout(() => require('./relay-client').startRelayClient({ url: RELAY_URL, key: RELAY_KEY, port: Number(process.env.PORT) }), 1500);

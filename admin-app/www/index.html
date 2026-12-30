@@ -13,6 +13,7 @@
   .bar{width:220px;height:6px;border-radius:3px;background:#24242e;overflow:hidden}
   .bar i{display:block;height:100%;width:40%;background:#7972ff;border-radius:3px;animation:m 1.2s ease-in-out infinite}
   @keyframes m{0%{margin-inline-start:-40%}100%{margin-inline-start:100%}}
+  pre{max-width:92vw;max-height:38vh;overflow:auto;text-align:left;direction:ltr;background:#16161d;color:#c9c9d6;border-radius:8px;padding:10px;font-size:11px;white-space:pre-wrap;word-break:break-all;margin:0;user-select:text}
   button{background:#7972ff;color:#fff;border:0;border-radius:10px;padding:12px 28px;font-size:16px}
 </style>
 </head>
@@ -22,6 +23,8 @@
   <h1>إدارة الديون</h1>
   <p id="st">جارٍ تشغيل النظام على هذا الهاتف… قد يستغرق التشغيل الأول دقيقة.</p>
   <div class="bar" id="bar"><i></i></div>
+  <p id="diag" style="font-size:13px;color:#7c7c8c" dir="ltr"></p>
+  <pre id="log" hidden></pre>
   <button id="retry" hidden>إعادة المحاولة</button>
 </div>
 <script>
@@ -44,18 +47,27 @@ async function keepAlive() {
   } catch (e) { console.log('keepAlive', e); }
 }
 const serverUp = () => fetch(PING_URL, { mode: 'no-cors', cache: 'no-store' }).then(() => true, () => false);
+const nodeLog = () => fetch('http://127.0.0.1:3001/log', { cache: 'no-store' }).then(r => r.text(), () => null);
+const setDiag = (n, v) => { document.getElementById('diag').textContent = 'Node: ' + (n ? '✓' : '…') + '   الخادم: ' + (v ? '✓' : '…'); };
 
 async function boot() {
-  document.getElementById('retry').hidden = true; document.getElementById('bar').hidden = false;
+  const logEl = document.getElementById('log');
+  document.getElementById('retry').hidden = true; document.getElementById('bar').hidden = false; logEl.hidden = true;
   st('جارٍ تشغيل النظام على هذا الهاتف… قد يستغرق التشغيل الأول دقيقة.');
   keepAlive();
   const t0 = Date.now();
-  while (Date.now() - t0 < 150000) {
-    if (await serverUp()) { location.replace(ADMIN_URL); return; }
+  let nodeOk = false;
+  while (Date.now() - t0 < 120000) {
+    const [up, lg] = [await serverUp(), await nodeLog()];
+    nodeOk = lg !== null; setDiag(nodeOk, up);
+    if (up) { location.replace(ADMIN_URL); return; }
     await sleep(800);
   }
-  st('تعذّر تشغيل النظام. أغلق التطبيق وأعد فتحه، وإن تكرر الأمر أخبرني بما يظهر.');
-  document.getElementById('bar').hidden = true; document.getElementById('retry').hidden = false;
+  const lg = await nodeLog();
+  const plugins = Object.keys((window.Capacitor && window.Capacitor.Plugins) || {}).join(', ') || '(لا شيء)';
+  st(lg === null ? 'تعذّر التشغيل: محرّك Node لم يبدأ على هذا الهاتف. صوّر هذه الشاشة وأرسلها لي.' : 'تعذّر التشغيل: Node يعمل لكن النظام لم يبدأ. صوّر هذه الشاشة وأرسلها لي.');
+  logEl.textContent = (lg === null ? '[Node لا يردّ على 3001]\n' : lg + '\n') + '\nplugins: ' + plugins + '\nUA: ' + navigator.userAgent;
+  logEl.hidden = false; document.getElementById('bar').hidden = true; document.getElementById('retry').hidden = false;
 }
 document.getElementById('retry').onclick = boot;
 boot();
