@@ -128,7 +128,7 @@ const rlMessage  = rateLimit(req => req.body?.customer_id || req.ip, 30, 60_000)
 // number (not just IP) so an attacker can't spread guesses across many IPs
 // against the same victim's phone, and a victim on one IP can't be locked
 // out of trying other numbers.
-const rlIdentityLogin = rateLimit(req => 'pin_'+(req.body?.phone||req.ip), 5, 15*60_000);
+const rlIdentityLogin = rateLimit(req => 'pin_'+(normPhone(String(req.body?.phone||''))||req.ip), 5, 15*60_000);
 
 // ═══ PIN HELPERS ═══
 // PIN من 4 أرقام فقط، ويُمنع اختيار أرقام بديهية سهلة التخمين
@@ -258,7 +258,7 @@ setInterval(() => {
 }, 5*60*1000);
 
 // ═══ PHONE HELPERS ═══
-function normPhone(p){ if(!p) return ''; const n=p.replace(/[\s\-().]/g,''); const digits=n.replace(/^\+/,'').replace(/^970|^972/,''); if(digits.replace(/\D/g,'').length<7) return ''; return n; }
+function normPhone(p){ if(!p) return ''; const n=p.replace(/[\s\-().]/g,''); const digits=n.replace(/^\+/,'').replace(/^970|^972/,''); if(digits.replace(/\D/g,'').length<7) return ''; return /^\+?\d{7,15}$/.test(n) ? n : ''; }
 function findByPhone(phone){
   const p=normPhone(phone);
   const variants=[p];
@@ -2939,6 +2939,7 @@ app.get('/api/admin/backup', requireMaster, (req, res) => {
 const PORT=process.env.PORT||3000;
 initDB().then(()=>{
   app.listen(PORT,process.env.HOST||'0.0.0.0',()=>{
+    if (global.onServerReady) global.onServerReady();
     console.log('\n==========================================');
     console.log('   Debt Manager v2 - Ready!');
     console.log('==========================================');

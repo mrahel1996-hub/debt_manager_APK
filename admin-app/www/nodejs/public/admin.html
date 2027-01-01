@@ -3137,7 +3137,7 @@ async function loadOldDebts(){
         <div style="margin-top:4px;font-size:13px;font-weight:700;color:var(--red)">${fNum(c.total_debt)} ${settings.currency||''}</div>
       </div>
       <div style="display:flex;flex-direction:column;gap:5px">
-        ${c.phone?`<button class="btn btn-success btn-xs" onclick="sendWADebtReminder('${c.phone}','${bkE(bkEJ(c.name))}',${c.total_debt},${c.days_old})">📲 واتساب</button>`:'<span style="font-size:10px;color:var(--text2)">بدون رقم</span>'}
+        ${c.phone?`<button class="btn btn-success btn-xs" onclick="sendWADebtReminder('${bkE(bkEJ(c.phone))}','${bkE(bkEJ(c.name))}',${c.total_debt},${c.days_old})">📲 واتساب</button>`:'<span style="font-size:10px;color:var(--text2)">بدون رقم</span>'}
         <button class="btn btn-ghost btn-xs" onclick="openCust(${c.id})">📋 عرض</button>
       </div>
     </div>`).join('');
@@ -5831,7 +5831,7 @@ function bkRenderPendingLinks() {
       '<td style="min-width:180px">' +
         '<select class="bk-inp" style="font-size:11px;padding:4px 6px" onchange="bkQuickLink(\'' + tx.id + '\',this.value)">' +
           '<option value="">— اختر زبوناً —</option>' +
-          BK_ALL_CUSTS.map(c => '<option value="' + c.id + '">' + bkE(c.name) + (c.phone?' — '+c.phone:'') + '</option>').join('') +
+          BK_ALL_CUSTS.map(c => '<option value="' + c.id + '">' + bkE(c.name) + (c.phone?' — '+bkE(c.phone):'') + '</option>').join('') +
         '</select>' +
       '</td>' +
       '<td><button class="bk-btn primary sm" onclick="bkOpenLinkModal(\'' + tx.id + '\',\'' + bkEJ(tx.name) + '\',' + (tx.recv||tx.paid||0) + ',' + (tx.recv?1:0) + ')">🔗 ربط</button></td>' +
@@ -6453,7 +6453,7 @@ async function slFilterLinkCusts() {
     return '<div onclick="slDoLink(' + cid + ')" style="padding:10px 12px;border-radius:8px;border:1.5px solid ' + borderColor + ';cursor:pointer;background:var(--surface2);display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">' +
       '<div style="display:flex;align-items:center">' + matchBadge + '<span style="font-weight:600">' + (c.name||'') + '</span></div>' +
       '<div style="display:flex;align-items:center;gap:8px">' +
-        '<span style="font-size:11px;color:var(--text2)">' + (c.phone||'') + '</span>' +
+        '<span style="font-size:11px;color:var(--text2)">' + bkE(c.phone||'') + '</span>' +
         '<span style="font-size:11px;padding:3px 10px;background:var(--accent);color:#fff;border-radius:6px;font-weight:600">ربط</span>' +
       '</div>' +
     '</div>';
@@ -6615,7 +6615,7 @@ async function biFilterCusts() {
   list.innerHTML = filtered.map(c => `
     <div class="bi-cust-item" onclick="biSelectCust(${c.id},'${bkEJ(c.name)}')">
       <span style="font-weight:600">${bkE(c.name)}</span>
-      <span style="font-size:11px;color:var(--text2)">${c.phone || ''}</span>
+      <span style="font-size:11px;color:var(--text2)">${bkE(c.phone || '')}</span>
     </div>
   `).join('');
 }

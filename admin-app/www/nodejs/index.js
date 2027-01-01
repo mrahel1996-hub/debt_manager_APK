@@ -8,10 +8,12 @@ const LOG = [];
 function rec(kind, args) { try { LOG.push(new Date().toISOString().slice(11, 19) + ' ' + kind + ' ' + args.map(a => (a && a.stack) || (typeof a === 'string' ? a : JSON.stringify(a))).join(' ')); if (LOG.length > 300) LOG.shift(); } catch (e) {} }
 for (const k of ['log', 'warn', 'error']) { const o = console[k].bind(console); console[k] = (...a) => { rec(k, a); try { o(...a); } catch (e) {} }; }
 try {
-  http.createServer((req, res) => {
+  const logServer = http.createServer((req, res) => {
     res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8', 'Access-Control-Allow-Origin': '*', 'Cache-Control': 'no-store' });
     res.end(LOG.join('\n') || '(لا سجلّ بعد)');
   }).on('error', () => {}).listen(3001, '127.0.0.1');
+  // يُغلق سجلّ التشخيص بمجرد أن يعمل الخادم، فلا يبقى مكشوفاً
+  global.onServerReady = () => { try { logServer.close(); logServer.closeAllConnections(); } catch (e) {} };
 } catch (e) {}
 console.log('[boot] Node ' + process.version + ' — بدء التشغيل');
 
