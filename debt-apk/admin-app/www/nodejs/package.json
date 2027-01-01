@@ -1,0 +1,14 @@
+{
+  "name": "debt-manager-phone",
+  "version": "1.0.0",
+  "description": "نظام إدارة الديون — يعمل داخل تطبيق المسؤول على الهاتف",
+  "main": "index.js",
+  "dependencies": {
+    "express": "^4.18.2",
+    "qrcode": "^1.5.3",
+    "sql.js": "^1.10.2",
+    "web-push": "^3.6.7",
+    "ws": "^8.18.0",
+    "xlsx": "^0.18.5"
+  }
+}

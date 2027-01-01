@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>إدارة الديون</title>
+<style>
+  html,body{height:100%;margin:0;background:#0f0f13;color:#f2f2f7;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif}
+  .box{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center}
+  .logo{font-size:56px}
+  h1{margin:0;font-size:22px}
+  p{margin:0;color:#a8a8b8;font-size:15px;line-height:1.7;max-width:320px}
+  .bar{width:220px;height:6px;border-radius:3px;background:#24242e;overflow:hidden}
+  .bar i{display:block;height:100%;width:40%;background:#7972ff;border-radius:3px;animation:m 1.2s ease-in-out infinite}
+  @keyframes m{0%{margin-inline-start:-40%}100%{margin-inline-start:100%}}
+  button{background:#7972ff;color:#fff;border:0;border-radius:10px;padding:12px 28px;font-size:16px}
+</style>
+</head>
+<body>
+<div class="box">
+  <div class="logo">📋</div>
+  <h1>إدارة الديون</h1>
+  <p id="st">جارٍ تشغيل النظام على هذا الهاتف… قد يستغرق التشغيل الأول دقيقة.</p>
+  <div class="bar" id="bar"><i></i></div>
+  <button id="retry" hidden>إعادة المحاولة</button>
+</div>
+<script>
+const ADMIN_URL = 'http://127.0.0.1:3000/admin.html';
+const PING_URL  = 'http://127.0.0.1:3000/api/settings';
+const st = t => { document.getElementById('st').textContent = t; };
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+// إبقاء النظام حياً في الخلفية (إشعار دائم) — ضروري ليصل الزبائن إلى هاتفك
+async function keepAlive() {
+  try {
+    const BM = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.BackgroundMode;
+    if (!BM) return;
+    try { await BM.requestNotificationsPermission(); } catch (e) {}
+    await BM.enable({ title: 'إدارة الديون', text: 'النظام يعمل ويستقبل طلبات الزبائن', hidden: false });
+    if (!localStorage.getItem('batt_asked')) {            // مرة واحدة: طلب استثناء توفير البطارية
+      localStorage.setItem('batt_asked', '1');
+      try { await BM.requestDisableBatteryOptimizations(); } catch (e) {}
+    }
+  } catch (e) { console.log('keepAlive', e); }
+}
+const serverUp = () => fetch(PING_URL, { mode: 'no-cors', cache: 'no-store' }).then(() => true, () => false);
+
+async function boot() {
+  document.getElementById('retry').hidden = true; document.getElementById('bar').hidden = false;
+  st('جارٍ تشغيل النظام على هذا الهاتف… قد يستغرق التشغيل الأول دقيقة.');
+  keepAlive();
+  const t0 = Date.now();
+  while (Date.now() - t0 < 150000) {
+    if (await serverUp()) { location.replace(ADMIN_URL); return; }
+    await sleep(800);
+  }
+  st('تعذّر تشغيل النظام. أغلق التطبيق وأعد فتحه، وإن تكرر الأمر أخبرني بما يظهر.');
+  document.getElementById('bar').hidden = true; document.getElementById('retry').hidden = false;
+}
+document.getElementById('retry').onclick = boot;
+boot();
+</script>
+</body>
+</html>

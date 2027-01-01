@@ -1,0 +1,1076 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>مطعم ابو احمد</title>
+<!-- PWA -->
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#7972ff">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="مطعم ابو احمد">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0f0f13;--sur:#1a1a24;--sur2:#22222f;--bdr:#2e2e42;
+  --acc:#7972ff;--grn:#00d68f;--red:#ff4d6d;--gld:#ffd166;
+  --txt:#e8e8f0;--txt2:#8888aa;--r:14px;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{font-family:'Tajawal',sans-serif;background:var(--bg);color:var(--txt);height:100%;overflow:hidden;}
+
+/* ── AUTH SCREENS ── */
+.scr{display:none;position:fixed;inset:0;flex-direction:column;align-items:center;justify-content:center;padding:20px;background:var(--bg);overflow-y:auto;}
+.scr.on{display:flex;}
+.card{background:var(--sur);border:1px solid var(--bdr);border-radius:20px;padding:28px 22px;width:100%;max-width:400px;}
+.logo{font-size:44px;text-align:center;margin-bottom:8px;}
+.ttl{font-size:20px;font-weight:800;text-align:center;margin-bottom:5px;}
+.sub{font-size:13px;color:var(--txt2);text-align:center;margin-bottom:22px;line-height:1.6;}
+.fg{margin-bottom:12px;}
+.fl{display:block;font-size:12px;color:var(--txt2);margin-bottom:4px;font-weight:700;}
+.fi{width:100%;background:var(--sur2);border:1.5px solid var(--bdr);border-radius:10px;padding:11px 13px;color:var(--txt);font-family:inherit;font-size:15px;outline:none;transition:.15s;}
+.fi:focus{border-color:var(--acc);}
+/* مؤشر تركيز موحّد لكل عنصر تفاعلي (أزرار، روابط، تبويبات) — يضمن ظهوره
+   دائمًا بغض النظر عن سلوك المتصفح الافتراضي (خصوصًا داخل تطبيق الأندرويد
+   المغلّف بـWebView حيث السلوك الافتراضي غير مضمون) */
+button:focus-visible, a:focus-visible, [tabindex]:focus-visible{
+  outline:2px solid var(--acc);outline-offset:2px;border-radius:6px;
+}
+/* احترام تفضيل تقليل الحركة بالجهاز */
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;}
+}
+.btn{width:100%;padding:13px;border-radius:10px;border:none;cursor:pointer;font-family:inherit;font-size:15px;font-weight:700;transition:.15s;display:flex;align-items:center;justify-content:center;gap:8px;margin-top:6px;}
+.btn:active{opacity:.85;transform:scale(.98);}
+.b-acc{background:var(--acc);color:#fff;}
+.b-gst{background:var(--sur2);color:var(--txt);border:1px solid var(--bdr);}
+.b-red{background:var(--red);color:#fff;}
+.err-box{background:rgba(255,77,109,.1);border:1px solid rgba(255,77,109,.3);border-radius:8px;padding:10px 12px;color:var(--red);font-size:13px;margin-bottom:10px;display:none;}
+
+/* ── WAIT / REJ / SUSP ── */
+.wait-card,.rej-card,.susp-card,.off-card{width:100%;max-width:360px;border-radius:20px;padding:32px 22px;text-align:center;}
+.wait-card{background:var(--sur);border:2px solid var(--gld);}
+.rej-card{background:var(--sur);border:2px solid var(--red);}
+.susp-card{background:var(--sur);border:2px solid var(--gld);}
+.off-card{background:var(--sur);border:2px solid var(--txt2);}
+
+/* ── OFFLINE / CONNECTIVITY ── */
+.conn-banner{position:fixed;top:0;left:0;right:0;z-index:9999;background:var(--red);color:#fff;
+  font-size:13px;font-weight:700;text-align:center;padding:9px 14px;padding-top:max(9px,env(safe-area-inset-top));
+  transform:translateY(-100%);transition:transform .25s ease;display:flex;align-items:center;justify-content:center;gap:6px;}
+.conn-banner.show{transform:translateY(0);}
+.spin{width:38px;height:38px;border:3px solid var(--bdr);border-top-color:var(--gld);border-radius:50%;animation:sp 1s linear infinite;margin:0 auto 14px;}
+@keyframes sp{to{transform:rotate(360deg);}}
+
+/* ── MAIN LAYOUT ── */
+#sMain{padding:0;justify-content:flex-start;align-items:stretch;}
+.wrap{display:flex;flex-direction:column;height:100%;width:100%;max-width:480px;margin:0 auto;}
+
+/* ── TOP BAR ── */
+.topbar{background:var(--sur);border-bottom:1px solid var(--bdr);padding:12px 16px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;}
+.greet{font-size:11px;color:var(--txt2);}
+.uname{font-size:17px;font-weight:800;line-height:1.2;}
+.shopn{font-size:11px;color:var(--txt2);}
+
+/* ── TABS ── */
+.tabs{background:var(--sur);border-bottom:1px solid var(--bdr);display:flex;flex-shrink:0;}
+.tab{flex:1;padding:10px 4px;border:none;background:transparent;color:var(--txt2);font-family:inherit;font-size:12px;font-weight:700;cursor:pointer;border-bottom:2.5px solid transparent;transition:.15s;display:flex;flex-direction:column;align-items:center;gap:2px;position:relative;}
+.tab.on{color:var(--acc);border-bottom-color:var(--acc);}
+.tbdg{position:absolute;top:5px;right:calc(50% - 16px);background:var(--red);color:#fff;border-radius:8px;padding:0 5px;height:15px;font-size:10px;display:none;align-items:center;font-weight:700;min-width:15px;justify-content:center;}
+.tbdg.on{display:flex;}
+
+/* ── PAGES ── */
+.pg{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;}
+.pg.hidden{display:none;}
+.pgpad{padding:12px 14px;}
+
+/* ── HOME: DEBT CARD ── */
+.dcard{background:linear-gradient(135deg,rgba(255,77,109,.12),rgba(108,99,255,.08));border:1px solid rgba(255,77,109,.25);border-radius:var(--r);padding:20px 18px;text-align:center;margin-bottom:10px;position:relative;overflow:hidden;}
+.dcard::before{content:'💸';position:absolute;font-size:64px;opacity:.06;right:-6px;bottom:-8px;}
+.dlbl{font-size:12px;color:var(--txt2);margin-bottom:4px;}
+.damt{font-size:38px;font-weight:900;color:var(--red);line-height:1.1;}
+.damt.zero{color:var(--grn);}
+.dcur{font-size:13px;color:var(--txt2);margin-top:3px;}
+.mxbar{background:var(--sur2);border-radius:5px;height:6px;margin-top:8px;overflow:hidden;}
+.mxfil{height:100%;background:var(--red);border-radius:5px;transition:width .5s;}
+.mxlbl{font-size:10px;color:var(--txt2);margin-top:4px;}
+
+/* ── ADD DEBT BTN ── */
+.addBtn{background:var(--sur);border:1px solid var(--bdr);border-radius:var(--r);padding:12px 14px;margin-bottom:10px;cursor:pointer;display:flex;align-items:center;gap:10px;width:100%;font-family:inherit;color:var(--txt);text-align:right;transition:.15s;}
+.addBtn:active{background:var(--sur2);}
+.addIco{width:40px;height:40px;background:rgba(108,99,255,.15);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;}
+.addLbl{font-size:14px;font-weight:700;}
+.addSub{font-size:11px;color:var(--txt2);margin-top:1px;}
+
+/* ── NOTICES ── */
+.notice{border-radius:10px;padding:10px 13px;margin-bottom:8px;border:1px solid rgba(108,99,255,.3);background:rgba(108,99,255,.08);animation:fi .3s ease;}
+@keyframes fi{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:none}}
+
+/* ── TX LIST ── */
+.stitle{font-size:14px;font-weight:800;margin-bottom:8px;color:var(--txt);}
+.txrow{background:var(--sur);border:1px solid var(--bdr);border-radius:10px;padding:10px 13px;display:flex;justify-content:space-between;align-items:center;gap:8px;border-right:3px solid transparent;margin-bottom:7px;animation:fi .3s ease;}
+.txrow.debt{border-right-color:var(--red);}
+.txrow.payment{border-right-color:var(--grn);}
+.txdesc{font-size:13px;font-weight:600;}
+.txcat{font-size:10px;color:var(--acc);margin-top:1px;}
+.txmeta{font-size:10px;color:var(--txt2);margin-top:2px;}
+.txamt{font-size:13px;font-weight:800;flex-shrink:0;text-align:left;white-space:nowrap;}
+.txamt.debt{color:var(--red);}
+.txamt.payment{color:var(--grn);}
+.empty{text-align:center;padding:28px 16px;color:var(--txt2);font-size:13px;}
+.emico{font-size:28px;margin-bottom:6px;}
+
+/* ── CHAT ── */
+.chatpg{display:flex;flex-direction:column;height:100%;}
+.chatmsgs{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px 14px;display:flex;flex-direction:column;gap:8px;}
+.chatbar{background:var(--sur);border-top:1px solid var(--bdr);padding:8px 12px;display:flex;gap:8px;align-items:flex-end;flex-shrink:0;padding-bottom:max(8px,env(safe-area-inset-bottom));}
+.chatinp{flex:1;background:var(--sur2);border:1.5px solid var(--bdr);border-radius:20px;padding:9px 14px;color:var(--txt);font-family:inherit;font-size:14px;outline:none;resize:none;max-height:90px;min-height:40px;line-height:1.5;}
+.chatinp:focus{border-color:var(--acc);}
+.sendbtn{width:40px;height:40px;background:var(--acc);border:none;border-radius:50%;color:#fff;font-size:17px;cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center;}
+.sendbtn:active{opacity:.8;}
+.bub{max-width:80%;padding:9px 13px;border-radius:16px;font-size:13px;line-height:1.6;word-break:break-word;}
+.bub.me{background:rgba(108,99,255,.2);border:1px solid rgba(108,99,255,.35);border-radius:16px 16px 4px 16px;align-self:flex-end;}
+.bub.shop{background:rgba(0,214,143,.08);border:1px solid rgba(0,214,143,.25);border-radius:16px 16px 16px 4px;align-self:flex-start;}
+.bwho{font-size:10px;font-weight:700;margin-bottom:3px;}
+.bwho.me{color:var(--acc);}
+.bwho.shop{color:var(--grn);}
+.btime{font-size:10px;color:var(--txt2);margin-top:4px;}
+.cempty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--txt2);text-align:center;padding:20px;}
+
+/* ── MODAL ── */
+.mov{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:300;align-items:flex-end;justify-content:center;}
+.mov.on{display:flex;}
+.mdl{background:var(--sur);border:1px solid var(--bdr);width:100%;max-width:480px;max-height:90vh;overflow-y:auto;border-radius:18px 18px 0 0;padding-bottom:env(safe-area-inset-bottom);}
+.drag{width:32px;height:3px;background:var(--bdr);border-radius:2px;margin:10px auto 0;}
+.mhdr{padding:12px 16px;border-bottom:1px solid var(--bdr);display:flex;align-items:center;justify-content:space-between;}
+.mttl{font-size:15px;font-weight:800;}
+.mcls{background:none;border:none;color:var(--txt2);font-size:24px;cursor:pointer;line-height:1;padding:0 4px;}
+.mbdy{padding:14px 16px 24px;}
+.cgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px;}
+.cbtn{background:var(--sur2);border:2px solid var(--bdr);border-radius:10px;padding:9px 5px;text-align:center;cursor:pointer;transition:.15s;font-family:inherit;color:var(--txt);}
+.cbtn:active,.cbtn.sel{border-color:var(--acc);background:rgba(108,99,255,.12);}
+.cbtn .ci{font-size:20px;}
+.cbtn .cn{font-size:11px;margin-top:3px;color:var(--txt2);}
+.cbtn.sel .cn{color:var(--acc);}
+.merr{color:var(--red);font-size:13px;margin-bottom:8px;display:none;}
+
+/* ── TOAST ── */
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--sur);border:1px solid var(--bdr);border-radius:12px;padding:11px 18px;font-size:13px;font-weight:700;z-index:999;transition:.25s;white-space:nowrap;box-shadow:0 6px 24px rgba(0,0,0,.5);pointer-events:none;}
+.toast.on{transform:translateX(-50%) translateY(0);}
+.toast.ok{border-color:var(--grn);color:var(--grn);}
+.toast.fail{border-color:var(--red);color:var(--red);}
+
+/* ── INSTALL BANNER ── */
+#installBanner{
+  display:none;position:fixed;bottom:0;left:0;right:0;z-index:999;
+  background:linear-gradient(135deg,#1a1a30,#22222f);
+  border-top:1px solid var(--acc);
+  padding:12px 16px;
+  animation:slideUp .3s ease;
+}
+@keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+#installBanner.show{display:block;}
+.ib-inner{display:flex;align-items:center;gap:12px;max-width:480px;margin:0 auto;}
+.ib-icon{font-size:32px;flex-shrink:0;}
+.ib-text{flex:1;}
+.ib-title{font-size:14px;font-weight:800;color:var(--txt);margin-bottom:2px;}
+.ib-sub{font-size:11px;color:var(--txt2);line-height:1.5;}
+.ib-btn{background:var(--acc);color:#fff;border:none;border-radius:10px;padding:9px 16px;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;flex-shrink:0;}
+.ib-btn:active{opacity:.85;}
+.ib-close{background:none;border:none;color:var(--txt2);font-size:18px;cursor:pointer;padding:4px;margin-right:-4px;flex-shrink:0;}
+
+/* Install steps modal */
+#installModal{
+  display:none;position:fixed;inset:0;z-index:1000;
+  background:rgba(0,0,0,.75);align-items:flex-end;justify-content:center;
+}
+#installModal.show{display:flex;}
+.im-card{background:var(--sur);border:1px solid var(--bdr);border-radius:20px 20px 0 0;
+  padding:24px 20px 32px;width:100%;max-width:480px;}
+.im-title{font-size:17px;font-weight:800;text-align:center;margin-bottom:6px;}
+.im-sub{font-size:12px;color:var(--txt2);text-align:center;margin-bottom:20px;}
+.im-step{display:flex;align-items:flex-start;gap:12px;padding:10px 0;border-bottom:1px solid var(--bdr);}
+.im-step:last-of-type{border-bottom:none;}
+.im-num{background:var(--acc);color:#fff;border-radius:50%;width:26px;height:26px;
+  display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;flex-shrink:0;}
+.im-stxt{font-size:13px;color:var(--txt);line-height:1.6;}
+.im-stxt b{color:var(--acc);}
+.im-close{width:100%;margin-top:16px;padding:13px;background:var(--sur2);border:1px solid var(--bdr);
+  border-radius:10px;color:var(--txt);font-family:inherit;font-size:14px;font-weight:700;cursor:pointer;}
+</style>
+</head>
+<body>
+
+<div class="conn-banner" id="connBanner">📡 لا يوجد اتصال بالإنترنت — بعض البيانات قد لا تكون محدثة</div>
+
+<!-- REGISTER (حساب جديد بالكامل) -->
+<div class="scr on" id="sReg">
+  <div class="card">
+    <div class="logo">🏪</div>
+    <div class="ttl" id="regShop">المحل</div>
+    <div class="sub">سجّل اسمك ورقمك وحدد رمزك للدخول</div>
+    <div class="err-box" id="regErr"></div>
+    <div class="fg">
+      <label class="fl">الاسم الكامل</label>
+      <input class="fi" id="regName" type="text" placeholder="مثال: أحمد محمد أو Ahmad Ali"
+        maxlength="60" autocomplete="name" oninput="previewName(this)">
+      <div id="regNamePreview" style="display:none;margin-top:6px;padding:8px 12px;border-radius:8px;background:rgba(201,168,76,0.12);border:1px solid rgba(201,168,76,0.4);font-size:13px">
+        <span style="opacity:.6;font-size:11px">سيُحفظ اسمك كـ:</span>
+        <strong id="regNameFormatted" style="display:block;font-size:15px;margin-top:2px;color:var(--gld,#c9a84c)"></strong>
+      </div>
+    </div>
+    <div class="fg">
+      <label class="fl">رقم الجوال</label>
+      <div style="display:flex;gap:6px">
+        <select id="regCode" class="fi" style="width:110px;flex-shrink:0;padding:11px 8px;font-size:14px;cursor:pointer">
+          <option value="+970">🇵🇸 +970</option>
+          <option value="+972">🇮🇱 +972</option>
+        </select>
+        <input class="fi" id="regPhone" type="tel" inputmode="numeric" placeholder="599000000" oninput="fmtPhone(this)" style="flex:1">
+      </div>
+      <div style="font-size:11px;color:var(--txt2);margin-top:4px" id="regPhonePreview"></div>
+    </div>
+    <div class="fg">
+      <label class="fl">رمز الدخول (PIN) — 4 أرقام</label>
+      <input class="fi" id="regPin" type="tel" inputmode="numeric" maxlength="4" placeholder="●●●●" autocomplete="off">
+    </div>
+    <div class="fg">
+      <label class="fl">تأكيد الرمز</label>
+      <input class="fi" id="regPin2" type="tel" inputmode="numeric" maxlength="4" placeholder="●●●●" autocomplete="off">
+    </div>
+    <button class="btn b-acc" onclick="doRegister()">📲 تسجيل ودخول</button>
+    <button class="btn b-gst" style="margin-top:10px" onclick="showScr('sLogin')">🔑 عندي حساب مسبقاً</button>
+  </div>
+</div>
+
+<!-- LOGIN (رقم جوال + رمز — لجهاز غريب أو "مش أنا") -->
+<div class="scr" id="sLogin">
+  <div class="card">
+    <div class="logo">🔑</div>
+    <div class="ttl">تسجيل الدخول</div>
+    <div class="sub">أدخل رقم جوالك ورمزك</div>
+    <div class="err-box" id="loginErr"></div>
+    <div class="fg">
+      <label class="fl">رقم الجوال</label>
+      <div style="display:flex;gap:6px">
+        <select id="loginCode" class="fi" style="width:110px;flex-shrink:0;padding:11px 8px;font-size:14px;cursor:pointer">
+          <option value="+970">🇵🇸 +970</option>
+          <option value="+972">🇮🇱 +972</option>
+        </select>
+        <input class="fi" id="loginPhone" type="tel" inputmode="numeric" placeholder="599000000" style="flex:1">
+      </div>
+    </div>
+    <div class="fg">
+      <label class="fl">الرمز (PIN)</label>
+      <input class="fi" id="loginPin" type="tel" inputmode="numeric" maxlength="4" placeholder="●●●●" autocomplete="off">
+    </div>
+    <button class="btn b-acc" onclick="doLogin()">دخول</button>
+    <button class="btn b-gst" style="margin-top:10px" onclick="showScr('sReg')">➕ ما عندي حساب — سجّل جديد</button>
+  </div>
+</div>
+
+<!-- GREET + PIN (جهاز يتذكر آخر هوية دخلت منه) -->
+<div class="scr" id="sGreetPin">
+  <div class="card">
+    <div class="logo">👋</div>
+    <div class="ttl">أهلاً <span id="greetName"></span></div>
+    <div class="sub">أدخل رمزك للمتابعة</div>
+    <div class="err-box" id="greetErr"></div>
+    <div class="fg">
+      <input class="fi" id="greetPin" type="tel" inputmode="numeric" maxlength="4" placeholder="●●●●" autocomplete="off" style="text-align:center;font-size:22px;letter-spacing:8px">
+    </div>
+    <button class="btn b-acc" onclick="doGreetLogin()">دخول</button>
+    <button class="btn b-gst" id="notMeBtn" style="display:none;margin-top:10px" onclick="showScr('sLogin')">👤 مش أنا؟</button>
+  </div>
+</div>
+
+<!-- SET PIN (هوية أضافها الأدمن أو أُعيد تعيين رمزها) -->
+<div class="scr" id="sSetPin">
+  <div class="card">
+    <div class="logo">🆕</div>
+    <div class="ttl">حدد رمزك</div>
+    <div class="sub">أول مرة تدخل — اختر رمز دخول من 4 أرقام</div>
+    <div class="err-box" id="setPinErr"></div>
+    <div class="fg">
+      <label class="fl">الرمز الجديد</label>
+      <input class="fi" id="setPinNew" type="tel" inputmode="numeric" maxlength="4" placeholder="●●●●" autocomplete="off">
+    </div>
+    <div class="fg">
+      <label class="fl">تأكيد الرمز</label>
+      <input class="fi" id="setPinNew2" type="tel" inputmode="numeric" maxlength="4" placeholder="●●●●" autocomplete="off">
+    </div>
+    <button class="btn b-acc" onclick="doSetPin()">تأكيد</button>
+  </div>
+</div>
+
+<!-- PENDING -->
+<div class="scr" id="sPend">
+  <div class="wait-card">
+    <div class="spin"></div>
+    <div style="font-size:17px;font-weight:800;margin-bottom:8px">بانتظار الموافقة ⏳</div>
+    <div style="color:var(--txt2);font-size:13px;line-height:1.8">طلبك عند صاحب المحل.<br>ستُفتح الصفحة تلقائياً ✨</div>
+    <div style="margin-top:12px;font-size:12px;color:var(--gld)" id="pendName"></div>
+  </div>
+</div>
+
+<!-- REJECTED -->
+<div class="scr" id="sRej">
+  <div class="rej-card">
+    <div style="font-size:44px;margin-bottom:10px">❌</div>
+    <div style="font-size:17px;font-weight:800;margin-bottom:8px">لم يتم القبول</div>
+    <div style="color:var(--txt2);font-size:13px">تواصل مع صاحب المحل.</div>
+    <button class="btn b-gst" style="margin-top:14px" onclick="showScr('sReg')">🔄 إعادة المحاولة</button>
+  </div>
+</div>
+
+<!-- SUSPENDED -->
+<div class="scr" id="sSusp">
+  <div class="susp-card">
+    <div style="font-size:44px;margin-bottom:10px">⏸</div>
+    <div style="font-size:17px;font-weight:800;margin-bottom:8px">الحساب معلق</div>
+    <div style="color:var(--txt2);font-size:13px">تواصل مع صاحب المحل.</div>
+  </div>
+</div>
+
+<!-- OFFLINE / CANNOT CONNECT -->
+<div class="scr" id="sOffline">
+  <div class="off-card">
+    <div style="font-size:44px;margin-bottom:10px">📡</div>
+    <div style="font-size:17px;font-weight:800;margin-bottom:8px">لا يوجد اتصال بالإنترنت</div>
+    <div style="color:var(--txt2);font-size:13px;line-height:1.8">تعذّر فتح الصفحة. تأكد من اتصالك بالإنترنت ثم حاول مرة أخرى.</div>
+    <button class="btn b-acc" id="offlineRetryBtn" style="margin-top:16px" onclick="retryConnection()">🔄 إعادة المحاولة</button>
+  </div>
+</div>
+
+<!-- STICKER VIEW-ONLY (opened via /c/:pqr — no device linking happens here) -->
+<div class="scr" id="sSticker">
+  <div class="wait-card">
+    <div style="font-size:34px;margin-bottom:8px">👤</div>
+    <div style="font-size:17px;font-weight:800;margin-bottom:6px" id="stkName"></div>
+    <div style="font-size:13px;color:var(--txt2);margin-bottom:10px" id="stkStatus"></div>
+    <div style="font-size:22px;font-weight:800" id="stkDebt"></div>
+    <div style="font-size:11px;color:var(--txt2);margin-top:14px;line-height:1.8">
+      هذا عرض سريع فقط لرصيدك.<br>لإرسال رسالة أو تسجيل دين بنفسك، سجّل برقم هاتفك 👇
+    </div>
+    <button class="btn b-gst" style="margin-top:12px" onclick="showScr('sReg')">📱 تسجيل برقم الهاتف</button>
+  </div>
+</div>
+
+<!-- ══ MAIN ══ -->
+<div class="scr" id="sMain" style="padding:0;align-items:stretch;">
+  <div class="wrap">
+
+    <!-- TOP BAR -->
+    <div class="topbar">
+      <div>
+        <div class="greet">مرحباً 👋</div>
+        <div class="uname" id="mainName">—</div>
+        <div class="shopn" id="mainShop">🏪</div>
+      </div>
+    </div>
+
+    <!-- TABS -->
+    <div class="tabs">
+      <button class="tab on" id="tb0" onclick="goTab(0)">
+        <span style="font-size:17px">🏠</span>
+        <span>الرئيسية</span>
+      </button>
+      <button class="tab" id="tb1" onclick="goTab(1)">
+        <div class="tbdg" id="bdg1"></div>
+        <span style="font-size:17px">💬</span>
+        <span>تواصل</span>
+      </button>
+      <button class="tab" id="tb2" onclick="goTab(2)">
+        <span style="font-size:17px">👪</span>
+        <span>الأفراد</span>
+      </button>
+    </div>
+
+    <!-- PAGE 0: HOME -->
+    <div class="pg pgpad" id="pg0">
+      <!-- Notices from admin -->
+      <div id="notices" style="display:none;margin-bottom:10px"></div>
+
+      <!-- Debt card -->
+      <div class="dcard">
+        <div class="dlbl">إجمالي الدين عليك</div>
+        <div class="damt" id="debtAmt">0</div>
+        <div class="dcur" id="debtCur">شيكل</div>
+        <div id="mxWrap" style="display:none">
+          <div class="mxbar"><div class="mxfil" id="mxFil"></div></div>
+          <div class="mxlbl" id="mxLbl"></div>
+        </div>
+      </div>
+
+      <!-- Add debt button -->
+      <button class="addBtn" onclick="openAddDebt()">
+        <div class="addIco">➕</div>
+        <div>
+          <div class="addLbl">تسجيل دين على نفسي</div>
+          <div class="addSub">أضف بضاعة أخذتها من المحل</div>
+        </div>
+      </button>
+
+      <!-- TX list -->
+      <div class="stitle">📋 سجل الحساب</div>
+      <div id="txList"><div class="empty"><div class="emico">📭</div>لا توجد عمليات بعد</div></div>
+    </div>
+
+    <!-- PAGE 1: CHAT -->
+    <div class="pg hidden" id="pg1">
+      <div class="chatpg">
+        <div id="pushBanner" style="display:none;background:rgba(121,114,255,.1);border:1px solid rgba(121,114,255,.3);border-radius:12px;padding:10px 12px;margin:10px 14px 0;font-size:12px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-shrink:0">
+          <span>🔔 فعّل الإشعارات حتى توصلك ردود المحل فوراً</span>
+          <button class="btn b-acc" style="padding:6px 12px;font-size:12px;flex-shrink:0" onclick="enablePush()">تفعيل</button>
+        </div>
+        <div class="chatmsgs" id="chatMsgs">
+          <div class="cempty">
+            <div style="font-size:34px;margin-bottom:8px">💬</div>
+            <div style="font-size:13px">لا توجد رسائل بعد</div>
+            <div style="font-size:11px;margin-top:4px">ابدأ محادثة مع المحل ↓</div>
+          </div>
+        </div>
+        <div class="chatbar">
+          <textarea class="chatinp" id="chatInp" placeholder="اكتب رسالتك..." rows="1"
+            oninput="autoH(this)"
+            onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendMsg();}"></textarea>
+          <button class="sendbtn" onclick="sendMsg()">➤</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAGE 2: FAMILY MEMBERS (عرض فقط — الإدارة حصرًا من صاحب المحل) -->
+    <div class="pg hidden pgpad" id="pg2">
+      <div class="stitle">👪 أفراد الحساب</div>
+      <div style="font-size:11px;color:var(--txt2);margin-bottom:10px;line-height:1.7">
+        كل هالأفراد بيشاركوا نفس الحساب والرصيد. لإضافة أو تعديل فرد، تواصل مع صاحب المحل.
+      </div>
+      <div id="identList"><div class="empty"><div class="emico">👪</div>جاري التحميل...</div></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- MODAL: ADD DEBT -->
+<div class="mov" id="mDebt">
+  <div class="mdl" onclick="event.stopPropagation()">
+    <div class="drag"></div>
+    <div class="mhdr">
+      <div class="mttl">➕ تسجيل دين</div>
+      <button class="mcls" onclick="closeMdl('mDebt')">×</button>
+    </div>
+    <div class="mbdy">
+      <div style="font-size:12px;color:var(--txt2);font-weight:700;margin-bottom:8px">اختر الصنف:</div>
+      <div class="cgrid" id="catGrid"></div>
+      <div class="fg"><label class="fl">المبلغ</label><input class="fi" id="dAmt" type="tel" inputmode="decimal" placeholder="0.00"></div>
+      <div class="fg"><label class="fl">الوصف (اختياري)</label><input class="fi" id="dDesc" type="text" placeholder="مثال: كيلو لحمة..."></div>
+      <div class="merr" id="dErr"></div>
+      <button class="btn b-red" onclick="submitDebt()" style="margin-top:4px">✅ تأكيد وتسجيل</button>
+      <button class="btn b-gst" onclick="closeMdl('mDebt')" style="margin-top:6px">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ══ STATE ══
+function getUUID(){let u=localStorage.getItem('cu');if(!u){u='c_'+Date.now()+'_'+Math.random().toString(36).slice(2,8);localStorage.setItem('cu',u);}return u;}
+const UUID=getUUID();
+let me=null, myIdentity=null, cfg={currency:'شيكل',shop_name:'المحل'};
+let selectedCat=null, sse, pollT;
+let tab=0, chatMsgs=[], unread=0;
+let pendingLoginPhone='';
+
+async function whoami(){
+  return fetch('/api/customer-identity/whoami',{headers:{'x-customer-uuid':UUID}}).then(r=>r.json()).catch(()=>null);
+}
+
+// ══ CONNECTIVITY ══
+function showOffline(){
+  document.querySelectorAll('.scr').forEach(s=>s.classList.remove('on'));
+  document.getElementById('sOffline').classList.add('on');
+}
+async function retryConnection(){
+  const btn=document.getElementById('offlineRetryBtn');
+  if(btn){btn.disabled=true;btn.textContent='⏳ جارِ المحاولة...';}
+  await init();
+  if(btn){btn.disabled=false;btn.textContent='🔄 إعادة المحاولة';}
+}
+function updateConnBanner(){
+  const b=document.getElementById('connBanner');
+  if(!b) return;
+  b.classList.toggle('show', !navigator.onLine);
+}
+window.addEventListener('offline', updateConnBanner);
+window.addEventListener('online', ()=>{ updateConnBanner(); connectSSE(); });
+
+// ══ INIT ══
+async function init(){
+  updateConnBanner();
+  if(!navigator.onLine){ showOffline(); return; }
+  try{
+    await fetch('/api/settings',{cache:'no-store'});
+  }catch(e){
+    showOffline();
+    return;
+  }
+  await loadCfg();
+  const p=new URLSearchParams(location.search);
+
+  const shortMatch=location.pathname.match(/^\/c\/([a-f0-9]{32})$/);
+  if(shortMatch){
+    const pqr=shortMatch[1];
+    const c=await fetch('/api/c/'+pqr).then(r=>r.json()).catch(()=>null);
+    if(c&&c.id){ showStickerView(c); return; }
+  }
+
+  if(p.get('pqr')){
+    const c=await fetch('/api/customers/pqr/'+p.get('pqr')).then(r=>r.json()).catch(()=>null);
+    if(c){ showStickerView(c); history.replaceState({},'','/customer.html'); return; }
+  }
+
+  const who=await whoami();
+  if(who&&who.customer&&who.identity){
+    myIdentity=who.identity; me=who.customer;
+    document.getElementById('greetName').textContent=who.identity.name;
+    document.getElementById('notMeBtn').style.display=who.hasMultipleIdentities?'block':'none';
+    showScr('sGreetPin'); connectSSE();
+    setTimeout(()=>document.getElementById('greetPin')?.focus(),200);
+    return;
+  }
+
+  showScr('sLogin'); connectSSE();
+}
+
+// ══ CFG ══
+async function loadCfg(){
+  cfg=await fetch('/api/settings').then(r=>r.json()).catch(()=>cfg);
+  document.getElementById('regShop').textContent=cfg.shop_name||'المحل';
+  document.getElementById('mainShop').textContent='🏪 '+(cfg.shop_name||'المحل');
+  document.getElementById('debtCur').textContent=cfg.currency||'شيكل';
+}
+
+// ══ PHONE ══
+function fmtPhone(inp){
+  inp.value=inp.value.replace(/\D/g,'');
+  const p=document.getElementById(inp.id==='regPhone'?'regPhonePreview':'phonePreview');
+  if(!p)return;
+  const code=document.getElementById('regCode')?.value||'+970';
+  const digits=inp.value.replace(/^0+/,'');
+  if(digits.length===9){p.innerHTML='✅ <b>'+code+digits+'</b>';p.style.color='var(--grn)';}
+  else if(inp.value.length>0){p.innerHTML='⚠️ '+(digits.length<9?`${9-digits.length} خانة متبقية`:'أطول من اللازم');p.style.color='var(--gld)';}
+  else{p.textContent='';}
+}
+function getFullPhoneFrom(codeId,phoneId){
+  const code=document.getElementById(codeId)?.value||'+970';
+  const digits=document.getElementById(phoneId).value.replace(/\D/g,'').replace(/^0+/,'');
+  return digits.length===9?code+digits:null;
+}
+
+// ══ NAME PREVIEW ══
+function formatNameClient(raw) {
+  if (!raw) return '';
+  let v = raw
+    .replace(/[^؀-ۿﭐ-﷿ﹰ-﻿ a-zA-Z0-9.\-']/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  v = v.replace(/([a-z])/g, ch => ch.toUpperCase());
+  return v;
+}
+function previewName(input) {
+  const formatted = formatNameClient(input.value);
+  const preview   = document.getElementById('regNamePreview');
+  const formatted_el = document.getElementById('regNameFormatted');
+  if (formatted && formatted !== input.value.trim()) {
+    formatted_el.textContent = formatted;
+    preview.style.display = 'block';
+  } else {
+    preview.style.display = 'none';
+  }
+}
+
+// ══ REGISTER ══
+async function doRegister(){
+  const name=document.getElementById('regName').value.trim();
+  const err=document.getElementById('regErr');
+  err.style.display='none';
+  if(!name){err.style.display='block';err.textContent='أدخل اسمك';return;}
+  const phone=getFullPhoneFrom('regCode','regPhone');
+  if(!phone){err.style.display='block';err.textContent='أدخل رقم جوال صحيح (9 خانات)';return;}
+  const pin=document.getElementById('regPin').value.trim();
+  const pin2=document.getElementById('regPin2').value.trim();
+  if(!/^\d{4}$/.test(pin)){err.style.display='block';err.textContent='الرمز يجب أن يكون 4 أرقام';return;}
+  if(pin!==pin2){err.style.display='block';err.textContent='الرمزان غير متطابقين';return;}
+  const r=await fetch('/api/customers',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({uuid:UUID,phone,name,pin})});
+  const res=await r.json();
+  if(res.error){err.style.display='block';err.textContent=res.error;return;}
+  me=res.customer; myIdentity=res.identity;
+  boot(me.status);
+}
+
+// ══ LOGIN ══
+async function doLogin(){
+  const err=document.getElementById('loginErr'); err.style.display='none';
+  const phone=getFullPhoneFrom('loginCode','loginPhone');
+  if(!phone){err.style.display='block';err.textContent='أدخل رقم جوال صحيح (9 خانات)';return;}
+  const pin=document.getElementById('loginPin').value.trim();
+  if(!pin){err.style.display='block';err.textContent='أدخل الرمز';return;}
+  const r=await fetch('/api/customer-identity/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({phone,pin,uuid:UUID})});
+  const res=await r.json();
+  if(res.needsPinSetup){ pendingLoginPhone=phone; showScr('sSetPin'); return; }
+  if(res.deviceMismatch){
+    err.style.display='block';
+    err.innerHTML='⚠️ هذا الجهاز غير مسجّل لهاي الهوية.<br><b>راجع صاحب المحل</b> لربط جهازك من جديد.';
+    return;
+  }
+  if(res.error){err.style.display='block';err.textContent=res.error;return;}
+  me=res.customer; myIdentity=res.identity;
+  boot(me.status);
+}
+
+// ══ GREET SCREEN LOGIN ══
+async function doGreetLogin(){
+  const err=document.getElementById('greetErr'); err.style.display='none';
+  const pin=document.getElementById('greetPin').value.trim();
+  if(!pin){err.style.display='block';err.textContent='أدخل الرمز';return;}
+  const r=await fetch('/api/customer-identity/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({phone:myIdentity.phone,pin,uuid:UUID})});
+  const res=await r.json();
+  if(res.error){err.style.display='block';err.textContent=res.error;return;}
+  me=res.customer; myIdentity=res.identity;
+  boot(me.status);
+}
+
+// ══ SET PIN ══
+async function doSetPin(){
+  const err=document.getElementById('setPinErr'); err.style.display='none';
+  const pin=document.getElementById('setPinNew').value.trim();
+  const pin2=document.getElementById('setPinNew2').value.trim();
+  if(!/^\d{4}$/.test(pin)){err.style.display='block';err.textContent='الرمز يجب أن يكون 4 أرقام';return;}
+  if(pin!==pin2){err.style.display='block';err.textContent='الرمزان غير متطابقين';return;}
+  const r=await fetch('/api/customer-identity/set-pin',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({phone:pendingLoginPhone,pin,uuid:UUID})});
+  const res=await r.json();
+  if(res.error){err.style.display='block';err.textContent=res.error;return;}
+  me=res.customer; myIdentity=res.identity;
+  boot(me.status);
+}
+
+// ══ STATUS ROUTER ══
+function boot(status){
+  connectSSE();
+  if(status==='approved') bootMain();
+  else if(status==='pending'){document.getElementById('pendName').textContent='👤 '+myIdentity?.name;showScr('sPend');startPoll();}
+  else if(status==='rejected') showScr('sRej');
+  else if(status==='suspended') showScr('sSusp');
+  else showScr('sReg');
+}
+
+function startPoll(){
+  clearInterval(pollT);
+  pollT=setInterval(async()=>{
+    if(!me)return;
+    const who=await whoami();
+    if(who?.customer?.status==='approved'){clearInterval(pollT);me=who.customer;myIdentity=who.identity;bootMain();}
+    else if(who?.customer?.status==='rejected'){clearInterval(pollT);showScr('sRej');}
+  },2500);
+}
+
+// ══ BOOT MAIN ══
+async function bootMain(){
+  showScr('sMain');
+  await Promise.all([loadHome(), loadCats(), loadNotices(), loadChat()]);
+  maybeShowInstallBanner();
+}
+
+// ══ TABS ══
+function goTab(n){
+  tab=n;
+  [0,1,2].forEach(i=>{
+    document.getElementById('tb'+i).classList.toggle('on',i===n);
+    document.getElementById('pg'+i).classList.toggle('hidden',i!==n);
+  });
+  if(n===1){unread=0;const b=document.getElementById('bdg1');b.textContent='';b.classList.remove('on');scrollChat();updatePushBanner();}
+  if(n===2) loadHousehold();
+}
+
+// ══ FAMILY MEMBERS (عرض فقط) ══
+async function loadHousehold(){
+  const list=await fetch('/api/customer-identity/household',{headers:{'x-customer-uuid':UUID}}).then(r=>r.json()).catch(()=>[]);
+  const el=document.getElementById('identList');
+  if(!Array.isArray(list)||!list.length){el.innerHTML='<div class="empty"><div class="emico">👪</div>ما في بيانات</div>';return;}
+  el.innerHTML=list.map(function(i){
+    return '<div class="txrow" style="border-right-color:'+(i.isYou?'var(--acc)':'var(--bdr)')+'">'
+      +'<div><div class="txdesc">'+esc(i.name)+(i.is_primary?' <span style="font-size:10px;color:var(--txt2)">(أساسي)</span>':'')+'</div>'
+      +(i.isYou?'<div class="txmeta" style="color:var(--acc)">👋 هذا أنت</div>':'')
+      +'</div></div>';
+  }).join('');
+}
+
+// ══ HOME DATA ══
+async function loadHome(){
+  const who=await whoami();
+  if(who&&who.customer){ me=who.customer; myIdentity=who.identity; }
+  if(!me) return;
+  document.getElementById('mainName').textContent=myIdentity?.name||me.name;
+  const d=Number(me.total_debt||0);
+  const el=document.getElementById('debtAmt');
+  el.textContent=fNum(d);
+  el.className='damt'+(d<=0?' zero':'');
+  if(me.max_debt>0){
+    const pct=Math.min(100,(d/me.max_debt)*100);
+    document.getElementById('mxWrap').style.display='block';
+    const f=document.getElementById('mxFil');
+    f.style.width=pct+'%';
+    f.style.background=pct>=80?'var(--red)':pct>=50?'var(--gld)':'var(--grn)';
+    document.getElementById('mxLbl').textContent=fNum(d)+' / '+fNum(me.max_debt)+' '+(cfg.currency||'')+' ('+Math.round(pct)+'%)';
+  } else {
+    document.getElementById('mxWrap').style.display='none';
+  }
+  await loadTx();
+}
+
+async function loadTx(){
+  if(!me) return;
+  const txs=await fetch('/api/customers/'+me.id+'/transactions',{headers:{'x-customer-uuid':UUID||''}}).then(r=>r.json()).catch(()=>[]);
+  const el=document.getElementById('txList');
+  if(!txs.length){el.innerHTML='<div class="empty"><div class="emico">📭</div>لا توجد عمليات بعد</div>';return;}
+  el.innerHTML=txs.map(t=>'<div class="txrow '+t.type+'">'
+    +'<div style="flex:1;min-width:0">'
+    +'<div class="txdesc">'+esc(t.description||(t.type==='debt'?'دين':'تسديد'))+'</div>'
+    +(t.cat_name?'<div class="txcat">'+esc(t.cat_icon||'')+' '+esc(t.cat_name)+'</div>':'')
+    +'<div class="txmeta">'+fDate(t.created_at)+' • '+(t.created_by==='admin'?'🏪 المحل':'👤 أنت')+'</div>'
+    +'</div>'
+    +'<div class="txamt '+t.type+'">'+(t.type==='debt'?'+':'-')+fNum(t.amount)+'<br><span style="font-size:9px;font-weight:400">'+(cfg.currency||'')+'</span></div>'
+    +'</div>').join('');
+}
+
+// ══ NOTICES ══
+async function loadNotices(){
+  if(!me) return;
+  // السيرفر أصلاً بيرجّع بس البانرات الصحيحة (kind='global' أو 'notice' يخص هالزبون)
+  const notices=await fetch('/api/messages?customer_id='+me.id,{headers:{'x-customer-uuid':UUID||''}}).then(r=>r.json()).catch(()=>[]);
+  const box=document.getElementById('notices');
+  if(!notices.length){box.style.display='none';return;}
+  box.style.display='block';
+  box.innerHTML=notices.map(m=>'<div class="notice"><div style="font-size:10px;color:var(--txt2);margin-bottom:3px">📢 إشعار من المحل • '+fDate(m.created_at)+'</div><div style="font-size:13px;font-weight:600;line-height:1.6">'+esc(m.message)+'</div></div>').join('');
+}
+
+// ══ CHAT ══
+async function loadChat(){
+  if(!me) return;
+  const [sent, replies]=await Promise.all([
+    fetch('/api/customer-messages?customer_id='+me.id,{headers:{'x-customer-uuid':UUID||''}}).then(r=>r.json()).catch(()=>[]),
+    fetch('/api/messages?customer_id='+me.id+'&chat=1',{headers:{'x-customer-uuid':UUID||''}}).then(r=>r.json()).catch(()=>[])
+  ]);
+  const sentArr=Array.isArray(sent)?sent:[];
+  const repliesArr=Array.isArray(replies)?replies:[];
+  chatMsgs=[
+    ...sentArr.map(m=>({from:'me',text:m.message,time:m.created_at})),
+    ...repliesArr.map(m=>({from:'shop',text:m.message,time:m.created_at}))
+  ].sort((a,b)=>tsMs(a.time)-tsMs(b.time));
+  renderChat();
+}
+
+function renderChat(){
+  const el=document.getElementById('chatMsgs');
+  if(!el) return;
+  if(!chatMsgs.length){
+    el.innerHTML='<div class="cempty"><div style="font-size:34px;margin-bottom:8px">💬</div><div style="font-size:13px">لا توجد رسائل بعد</div><div style="font-size:11px;margin-top:4px">ابدأ محادثة مع المحل ↓</div></div>';
+    return;
+  }
+  el.innerHTML=chatMsgs.map(function(m){
+    var me2=m.from==='me';
+    return '<div class="bub '+m.from+'">'
+      +'<div class="bwho '+m.from+'">'+(me2?'✉️ أنت':'🏪 المحل')+'</div>'
+      +'<div>'+esc(m.text)+'</div>'
+      +'<div class="btime">'+fDate(m.time)+'</div>'
+      +'</div>';
+  }).join('');
+  scrollChat();
+}
+
+function scrollChat(){setTimeout(()=>{const e=document.getElementById('chatMsgs');if(e)e.scrollTop=e.scrollHeight;},60);}
+
+// ══ PUSH NOTIFICATIONS ══
+function urlBase64ToUint8Array(base64String){
+  const padding='='.repeat((4-base64String.length%4)%4);
+  const base64=(base64String+padding).replace(/-/g,'+').replace(/_/g,'/');
+  const raw=atob(base64);
+  return Uint8Array.from([...raw].map(c=>c.charCodeAt(0)));
+}
+
+function pushSupported(){
+  return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+}
+
+// يُظهر بانر "فعّل الإشعارات" فقط لو مدعومة، ولسا ما انطلب الإذن، ولسا ما مشترك
+async function updatePushBanner(){
+  const banner=document.getElementById('pushBanner');
+  if(!banner) return;
+  if(!pushSupported() || Notification.permission==='denied'){ banner.style.display='none'; return; }
+  try{
+    const reg=await navigator.serviceWorker.ready;
+    const existing=await reg.pushManager.getSubscription();
+    banner.style.display = existing ? 'none' : 'flex';
+  }catch(e){ banner.style.display='none'; }
+}
+
+async function enablePush(){
+  if(!pushSupported()){ toast('❌ الإشعارات غير مدعومة على هذا الجهاز','fail'); return; }
+  try{
+    const perm=await Notification.requestPermission();
+    if(perm!=='granted'){
+      toast('⚠️ لم يتم منح إذن الإشعارات','fail');
+      document.getElementById('pushBanner').style.display='none';
+      return;
+    }
+    const reg=await navigator.serviceWorker.ready;
+    const {key}=await fetch('/api/push/vapid-public-key').then(r=>r.json());
+    if(!key) throw new Error('لا يوجد مفتاح VAPID');
+    let sub=await reg.pushManager.getSubscription();
+    if(!sub){
+      sub=await reg.pushManager.subscribe({
+        userVisibleOnly:true,
+        applicationServerKey: urlBase64ToUint8Array(key)
+      });
+    }
+    await fetch('/api/push/subscribe',{
+      method:'POST',
+      headers:{'Content-Type':'application/json','x-customer-uuid':UUID||''},
+      body:JSON.stringify({subscription:sub})
+    });
+    document.getElementById('pushBanner').style.display='none';
+    toast('✅ تم تفعيل الإشعارات','ok');
+  }catch(e){
+    toast('❌ تعذّر تفعيل الإشعارات','fail');
+  }
+}
+
+async function sendMsg(){
+  if(!me) return;
+  const inp=document.getElementById('chatInp');
+  const text=inp.value.trim();
+  if(!text) return;
+  inp.value=''; autoH(inp);
+  const r=await fetch('/api/customer-messages',{method:'POST',headers:{'Content-Type':'application/json','x-customer-uuid':UUID||''},body:JSON.stringify({customer_id:me.id,message:text})});
+  const res=await r.json();
+  if(res.success){
+    chatMsgs.push({from:'me',text,time:res.message?.created_at||new Date().toISOString()});
+    chatMsgs.sort((a,b)=>tsMs(a.time)-tsMs(b.time));
+    renderChat();
+    toast('✅ تم الإرسال','ok');
+  } else {
+    inp.value=text;
+    toast('❌ فشل الإرسال','fail');
+  }
+}
+
+function autoH(el){el.style.height='auto';el.style.height=Math.min(el.scrollHeight,90)+'px';}
+
+// ══ CATEGORIES ══
+async function loadCats(){
+  const cats=await fetch('/api/categories').then(r=>r.json()).catch(()=>[]);
+  document.getElementById('catGrid').innerHTML=cats.map(c=>'<button class="cbtn" onclick="pickCat('+Number(c.id)+',this)"><div class="ci">'+esc(c.icon)+'</div><div class="cn">'+esc(c.name)+'</div></button>').join('');
+}
+function pickCat(id,btn){selectedCat=id;document.querySelectorAll('.cbtn').forEach(b=>b.classList.remove('sel'));btn.classList.add('sel');}
+
+// ══ ADD DEBT ══
+function openAddDebt(){
+  document.getElementById('dAmt').value='';
+  document.getElementById('dDesc').value='';
+  document.getElementById('dErr').style.display='none';
+  selectedCat=null; document.querySelectorAll('.cbtn').forEach(b=>b.classList.remove('sel'));
+  document.getElementById('mDebt').classList.add('on');
+  setTimeout(()=>document.getElementById('dAmt').focus(),300);
+}
+
+async function submitDebt(){
+  if(!me||!me.id){
+    const who=await whoami();
+    if(!who||!who.customer){document.getElementById('dErr').style.display='block';document.getElementById('dErr').textContent='⚠️ خطأ في التعرف على حسابك';return;}
+    me=who.customer; myIdentity=who.identity;
+  }
+  const raw=document.getElementById('dAmt').value.trim().replace(',','.');
+  const amt=parseFloat(raw);
+  const desc=document.getElementById('dDesc').value.trim();
+  const errEl=document.getElementById('dErr'); errEl.style.display='none';
+  if(!raw||isNaN(amt)||amt<=0){errEl.style.display='block';errEl.textContent='⚠️ أدخل مبلغاً صحيحاً';return;}
+  const r=await fetch('/api/transactions',{method:'POST',headers:{'Content-Type':'application/json','x-customer-uuid':UUID||''},
+    body:JSON.stringify({customer_id:me.id,type:'debt',amount:amt,description:desc,created_by:'customer',customer_uuid:UUID||'',cat_id:selectedCat})});
+  const res=await r.json();
+  if(res.error){errEl.style.display='block';errEl.textContent='⚠️ '+res.error;return;}
+  closeMdl('mDebt');
+  toast('✅ تم تسجيل الدين','ok');
+  // Update home immediately
+  await loadHome();
+}
+
+// ══ SSE ══
+function connectSSE(){
+  if(sse) sse.close();
+  sse=new EventSource('/customer-events?uuid='+encodeURIComponent(UUID||''));
+  sse.onmessage=async e=>{
+    const d=JSON.parse(e.data);
+    if(d.type==='customer_status_changed'&&me&&String(d.customerId)===String(me.id)){me.status=d.status;boot(d.status);}
+    if(d.type==='settings_updated') loadCfg();
+    if(d.type==='new_message'&&me){
+      const forMe=d.kind==='global'||String(d.customer_id)===String(me.id);
+      if(!forMe) return;
+      if(d.kind==='global'||d.kind==='notice'){
+        loadNotices();
+        toast('📢 إشعار جديد من المحل','ok');
+      }
+      else {
+        // Chat reply from admin
+        const msg=d.message;
+        chatMsgs.push({from:'shop',text:msg.message,time:msg.created_at||new Date().toISOString()});
+        chatMsgs.sort((a,b)=>tsMs(a.time)-tsMs(b.time));
+        if(tab===1) renderChat();
+        else{unread++;const b=document.getElementById('bdg1');b.textContent=unread;b.classList.add('on');toast('📩 رد من المحل','ok');}
+      }
+    }
+    if(d.type==='message_updated'&&me){loadNotices();}
+    if(d.type==='message_deleted'&&me){loadNotices();await loadChat();if(tab===1)renderChat();}
+    if(d.type==='admin_added_transaction'&&me&&String(d.customerId)===String(me.id)){
+      const t=d.transaction;
+      toast((t.type==='debt'?'💸 دين جديد: ':'✅ تسديد: ')+fNum(t.amount)+' '+(cfg.currency||''),(t.type==='debt'?'fail':'ok'));
+      await loadHome();
+    }
+    if(d.type==='transaction_deleted'&&me&&String(d.customerId)===String(me.id)) loadHome();
+  };
+  sse.onerror=()=>setTimeout(connectSSE,3000);
+}
+
+// ══ UTILS ══
+function showScr(id){document.querySelectorAll('.scr').forEach(s=>s.classList.remove('on'));document.getElementById(id).classList.add('on');}
+
+// عرض بيانات الملصق (اسم + رصيد فقط) — بدون أي ربط جهاز أو تسجيل دخول
+function showStickerView(c){
+  document.getElementById('stkName').textContent=c.name||'';
+  document.getElementById('stkStatus').textContent=c.status==='approved'?'✅ حساب موثّق':(c.status==='pending'?'⏳ بانتظار الموافقة':c.status);
+  const debt=c.total_debt||0;
+  document.getElementById('stkDebt').textContent=(debt>0?'عليك: ':(debt<0?'لك: ':'لا يوجد دين'))+(debt!==0?(Math.abs(debt)+' '+(cfg?.currency||'')):'');
+  document.getElementById('stkDebt').style.color=debt>0?'var(--red,#e5484d)':(debt<0?'var(--grn,#30a46c)':'inherit');
+  showScr('sSticker');
+}
+function closeMdl(id){document.getElementById(id).classList.remove('on');}
+document.querySelectorAll('.mov').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('on');}));
+function toast(msg,type){const t=document.getElementById('toast');t.textContent=msg;t.className='toast '+(type||'')+' on';setTimeout(()=>t.classList.remove('on'),2800);}
+function tsMs(v){if(typeof v==='number')return v;const s=String(v||'').trim();if(/(?:Z|[+-]\d{2}:?\d{2})$/.test(s)){const x=Date.parse(s);return isNaN(x)?0:x;}const m=s.match(/^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2})(?::(\d{2}))?)?/);return m?Date.UTC(+m[1],+m[2]-1,+m[3],+(m[4]||0),+(m[5]||0),+(m[6]||0)):0;} // يعمل على Safari أيضاً
+function fNum(n){return Number(n||0).toLocaleString('ar-EG',{maximumFractionDigits:2});}
+function fDate(d){
+  // عرض موحّد: DD/MM/YYYY HH:mm بأرقام لاتينية (الطابع ذو المنطقة الزمنية يُحوَّل لتوقيت فلسطين)
+  if(d==null||d==='')return'';
+  let ms=null;
+  if(typeof d==='number'&&d>1e11)ms=d;
+  else if(typeof d==='string'&&/\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}.*(?:Z|[+-]\d{2}:?\d{2})$/.test(d.trim()))ms=Date.parse(d);
+  if(ms!=null&&!isNaN(ms)){const o={};new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Hebron',hourCycle:'h23',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}).formatToParts(new Date(ms)).forEach(p=>{if(p.type!=='literal')o[p.type]=p.value;});return`${o.day}/${o.month}/${o.year} ${o.hour}:${o.minute}`;}
+  const m=String(d).trim().match(/^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2}))?/);
+  return m?`${m[3]}/${m[2]}/${m[1]}`+(m[4]&&!(m[4]==='00'&&m[5]==='00')?` ${m[4]}:${m[5]}`:''):String(d);
+}
+
+
+// SECURITY: XSS prevention — escape user-controlled content
+function esc(s){ const d=document.createElement('div'); d.textContent=s||''; return d.innerHTML; }
+
+// ══ PWA: Service Worker + Install Banner ══
+let deferredPrompt = null;
+
+// Register service worker
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js').catch(() => {});
+  });
+}
+
+// Catch native install prompt (works on HTTPS)
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredPrompt = e;
+  showInstallBanner();
+});
+
+// Show banner after user is logged in (called from boot())
+function maybeShowInstallBanner() {
+  // Don't show if already installed (standalone mode)
+  if (window.matchMedia('(display-mode: standalone)').matches) return;
+  if (sessionStorage.getItem('install_dismissed')) return;
+  // Small delay so it doesn't interrupt the welcome
+  setTimeout(showInstallBanner, 1500);
+}
+
+function showInstallBanner() {
+  const b = document.getElementById('installBanner');
+  if (b) b.classList.add('show');
+}
+
+function closeInstallBanner() {
+  const b = document.getElementById('installBanner');
+  if (b) b.classList.remove('show');
+  sessionStorage.setItem('install_dismissed', '1');
+}
+
+function showInstallModal() {
+  // If native prompt available, use it
+  if (deferredPrompt) {
+    deferredPrompt.prompt();
+    deferredPrompt.userChoice.then(() => { deferredPrompt = null; });
+    closeInstallBanner();
+    return;
+  }
+  // Otherwise show manual instructions
+  const m = document.getElementById('installModal');
+  if (m) m.classList.add('show');
+}
+
+function closeInstallModal(e) {
+  if (e && e.target !== document.getElementById('installModal')) return;
+  const m = document.getElementById('installModal');
+  if (m) m.classList.remove('show');
+}
+
+init();
+</script>
+<!-- ══ INSTALL BANNER ══ -->
+<div id="installBanner">
+  <div class="ib-inner">
+    <div class="ib-icon">📱</div>
+    <div class="ib-text">
+      <div class="ib-title">ثبّت تطبيق مطعم ابو احمد</div>
+      <div class="ib-sub">افتحه مباشرة من شاشتك بدون متصفح</div>
+    </div>
+    <button class="ib-btn" onclick="showInstallModal()">تثبيت</button>
+    <button class="ib-close" onclick="closeInstallBanner()" title="إغلاق">✕</button>
+  </div>
+</div>
+
+<!-- ══ INSTALL STEPS MODAL ══ -->
+<div id="installModal" onclick="closeInstallModal(event)">
+  <div class="im-card">
+    <div class="im-title">📲 كيف تثبّت التطبيق؟</div>
+    <div class="im-sub">اتبع الخطوات التالية في متصفح Chrome</div>
+    <div class="im-step">
+      <div class="im-num">1</div>
+      <div class="im-stxt">اضغط على أيقونة <b>النقاط الثلاث ⋮</b> في أعلى يمين المتصفح</div>
+    </div>
+    <div class="im-step">
+      <div class="im-num">2</div>
+      <div class="im-stxt">اختر <b>"إضافة إلى الشاشة الرئيسية"</b> أو <b>"تثبيت التطبيق"</b></div>
+    </div>
+    <div class="im-step">
+      <div class="im-num">3</div>
+      <div class="im-stxt">اضغط <b>"إضافة"</b> في النافذة التي تظهر</div>
+    </div>
+    <div class="im-step">
+      <div class="im-num">4</div>
+      <div class="im-stxt">ستجد <b>أيقونة مطعم ابو احمد</b> على شاشتك مباشرة ✅</div>
+    </div>
+    <button class="im-close" onclick="closeInstallModal()">فهمت 👍</button>
+  </div>
+</div>
+
+</body>
+</html>
